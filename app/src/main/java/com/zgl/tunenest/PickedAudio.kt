@@ -155,7 +155,7 @@ private suspend fun remuxAac(output: File, open: MediaExtractor.() -> Unit) {
     val extractor = MediaExtractor()
     try {
         extractor.open()
-        require(extractor.drmInitData == null) { "这个音轨受保护，请选择其他文件" }
+        require(extractor.drmInitData == null) { "该音轨受保护，无法读取。" }
         val track = (0 until extractor.trackCount).firstOrNull {
             extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AAC
         } ?: error("这个视频没有 AAC 音轨，请选择其他文件")
@@ -171,7 +171,7 @@ private suspend fun remuxAac(output: File, open: MediaExtractor.() -> Unit) {
             while (extractor.sampleTrackIndex == track) {
                 scope.ensureActive()
                 val flags = extractor.sampleFlags
-                require(flags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) { "这个音轨受保护，请选择其他文件" }
+                require(flags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) { "该音轨受保护，无法读取。" }
                 buffer.clear()
                 val size = extractor.readSampleData(buffer, 0)
                 require(size > 0) { "音轨数据不完整，请选择其他文件" }

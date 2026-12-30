@@ -33,6 +33,8 @@ class NestViewModel(application:Application) : AndroidViewModel(application), Ne
     override var recent by mutableStateOf(emptyList<Song>()); private set
     override var current by mutableStateOf<Song?>(null); private set
     override var playbackError by mutableStateOf<String?>(null); private set
+    override var playbackNotice by mutableStateOf<String?>(null); private set
+    override fun dismissPlaybackNotice() { playbackNotice = null }
     override var playing by mutableStateOf(false); private set
     override var position by mutableLongStateOf(0L); private set
     override var duration by mutableLongStateOf(0L); private set
@@ -96,13 +98,13 @@ class NestViewModel(application:Application) : AndroidViewModel(application), Ne
         }
         override fun onPlayerError(error:PlaybackException) {
             player?.pause()
-            // syncPlayer keeps the reason visible after the toast disappears.
             val token = player?.currentMediaItem?.mediaId ?: return
             val reason = app.playbackMessage(token,error)
-            val failed = app.tracks[token]
-            if (failed != null && !failed.offline && failed.source == "netease" &&
-                (reason == NO_FULL_TRACK || reason == TRIAL_ONLY)) fallback(failed)
-            else note(reason)
+            if (reason == NO_FULL_TRACK || reason == TRIAL_ONLY) {
+                playbackNotice = reason
+                return
+            }
+            note(reason)
         }
     }
     init {
@@ -195,7 +197,10 @@ class NestViewModel(application:Application) : AndroidViewModel(application), Ne
         playing=p.isPlaying
         position=p.currentPosition.coerceAtLeast(0)
         val token=p.currentMediaItem?.mediaId.orEmpty()
-        playbackError = p.playerError?.let { app.playbackMessage(token, it) }
+        val failure = p.playerError?.let { app.playbackMessage(token, it) }
+        // Only the error event opens the dialog. Later player updates cannot reopen it.
+        if (failure != playbackNotice) playbackNotice = null
+        playbackError = failure?.takeUnless { it == NO_FULL_TRACK || it == TRIAL_ONLY }
         if(timeline) queue=(0 until p.mediaItemCount).mapNotNull { app.tracks[p.getMediaItemAt(it).mediaId] }
         if(token!=currentToken) {
             if(original != null && original?.id == current?.id) pick(null)
@@ -392,7 +397,7 @@ class NestViewModel(application:Application) : AndroidViewModel(application), Ne
         if (video != null) linkSong(video, saved)
         val p = player
         // A late import must not interrupt a different track.
-        if (p != null && current?.id == song.id && playbackError != null && p.currentMediaItemIndex in queue.indices) {
+        if (p != null && current?.id == song.id && p.playerError != null && p.currentMediaItemIndex in queue.indices) {
             loadQueue(p, queue.map { if (it.id == song.id) saved else it }, p.currentMediaItemIndex, 0L)
             p.prepare()
         }

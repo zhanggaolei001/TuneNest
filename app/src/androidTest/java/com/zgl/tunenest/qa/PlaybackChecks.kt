@@ -42,6 +42,7 @@ fun playbackChecks(app: NestApplication, result: Bundle) {
     val mode = AtomicReference("trial")
     val reads = AtomicInteger()
     val attempts = AtomicInteger()
+    val searches = AtomicInteger()
     val mock = OkHttpClient.Builder().dns(object : Dns {
         override fun lookup(hostname: String): List<java.net.InetAddress> = error("No network in playback QA")
     }).addInterceptor { chain ->
@@ -54,6 +55,7 @@ fun playbackChecks(app: NestApplication, result: Bundle) {
                     attempts.incrementAndGet()
                     when (mode.get()) {
                         "trial" -> reply(entry().put("freeTrialInfo", JSONObject()))
+                        "blocked" -> reply(entry().put("isEncrypted", true))
                         "expired" -> JSONObject().put("code",301)
                         else -> reply(entry())
                     }
@@ -71,6 +73,7 @@ fun playbackChecks(app: NestApplication, result: Bundle) {
                 json.toString().toResponseBody("application/json".toMediaType())
             }
             "api.bilibili.com" -> {
+                searches.incrementAndGet()
                 check(request.header("Cookie")==null && request.url.queryParameter("keyword")==song.title)
                 """{"code":0,"data":{"result":[{"bvid":"BV0000000001","title":"播放验证 动态鼓谱","duration":"4:55"},{"bvid":"BV0000000002","title":"播放验证 官方MV","duration":"6:30"},{"bvid":"BV0000000003","title":"长视频","duration":"9:1"},{"bvid":"BV1234567890","title":"测试视频","duration":"4:56"}]}}""".toResponseBody("application/json".toMediaType())
             }
@@ -100,19 +103,33 @@ fun playbackChecks(app: NestApplication, result: Bundle) {
         result.putBoolean("pagedArtistDedup",true)
         main { vm.choosePlaybackQuality(AudioQuality.STANDARD); vm.chooseDownloadQuality(AudioQuality.HIGH); vm.play(song) }
         check(app.sources.resolve(song,true,AudioQuality.saved(app.prefs,"downloadQuality")).size == bytes.size.toLong())
-        await { vm.playbackError?.contains("试听") == true }
-        check(reads.get() == 0 && attempts.get() == 1)
+        await { vm.playbackNotice == TRIAL_ONLY && !vm.playing }
+        fun checkStopped(expected: Int) {
+            main {
+                check(vm.original == null && vm.candidates.isEmpty() && vm.playbackError == null)
+                vm.dismissPlaybackNotice()
+                check(vm.playbackNotice == null)
+            }
+            check(reads.get() == 0 && attempts.get() == expected && searches.get() == 0)
+        }
+        checkStopped(1)
+        mode.set("blocked")
+        main { vm.pauseResume() }
+        await { vm.playbackNotice == NO_FULL_TRACK && !vm.playing }
+        checkStopped(2)
+        result.putBoolean("restrictedNoticeNoSearchOrMedia",true)
+        main { vm.fallback(song) }
         await { vm.original?.id==song.id && vm.candidates.size==4 }
         check(vm.candidates.map { it.id } == listOf("BV0000000001", "BV0000000002", "BV0000000003", "search"))
         check(vm.candidates[1].subtitle == "6:30" && vm.candidates[2].subtitle == "9:01")
         result.putBoolean("providerOrderIncludingLongMv",true)
         main { vm.pick(null) }
-        result.putBoolean("trialShowsAlternatives",true)
+        result.putBoolean("manualAlternatives",true)
         result.putBoolean("trialNoAudio",true)
         mode.set("expired")
         main { vm.pauseResume() }
         await { vm.playbackError?.contains("重新登录") == true }
-        check(reads.get() == 0 && attempts.get() == 2 && vm.original == null)
+        check(reads.get() == 0 && attempts.get() == 3 && vm.original == null && vm.playbackNotice == null)
         result.putBoolean("expiredNoAudio",true)
         mode.set("ok")
         main { vm.pauseResume() }

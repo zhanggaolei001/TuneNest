@@ -19,6 +19,11 @@ import androidx.compose.ui.unit.*
         LazyColumn(Modifier.fillMaxWidth(),contentPadding=PaddingValues(bottom=20.dp),content=content)
     }
 }
+@Composable internal fun AudioNotice(title: String, reason: String, close: () -> Unit) {
+    AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Text(reason) },
+        confirmButton = { TextButton(onClick = close) { Text("知道了") } })
+}
+
 @Composable internal fun NestOverlays(ui:NestUi) {
     val vm=ui.vm;val s=ui.song;val original=vm.original
     val video=ui.video
@@ -28,6 +33,7 @@ import androidx.compose.ui.unit.*
     val imports = vm.imports
     val preview = imports.preview
     val issue = imports.problem
+    val notice = vm.playbackNotice
     fun attachEntry(song: Song): () -> Unit = {
         ui.song = song
         if (original != null) vm.pick(null)
@@ -38,6 +44,7 @@ import androidx.compose.ui.unit.*
         BiliMatchSheet(ui, video, close)
     }
     when {
+        notice != null -> AudioNotice("无法播放", notice, vm::dismissPlaybackNotice)
         review != null -> AlertDialog(
             onDismissRequest = { review.respond(false) },
             title = { Text("是同一首歌吗？") },
@@ -47,9 +54,10 @@ import androidx.compose.ui.unit.*
             confirmButton = { TextButton(onClick = { review.respond(true) }) { Text("继续入库") } },
             dismissButton = { TextButton(onClick = { review.respond(false) }) { Text("取消") } }
         )
+        issue != null && preview == null -> AudioNotice("无法读取音频", issue, imports::dismissProblem)
         issue != null -> AlertDialog(onDismissRequest = imports::dismissProblem,
             title = { Text("音频未保存") }, text = { Text(issue) },
-            confirmButton = { TextButton(onClick = imports::dismissProblem) { Text(if (preview != null) "返回试听" else "知道了") } })
+            confirmButton = { TextButton(onClick = imports::dismissProblem) { Text("返回试听") } })
         preview != null -> PreviewDialog(preview, imports.busy, {
             if (vm.authorized) imports.save() else vm.chooseFolder()
         }, imports::close)

@@ -26,6 +26,8 @@ interface NestModel {
     val current: Song?
     val playing: Boolean
     val playbackError: String?
+    val playbackNotice: String?
+    fun dismissPlaybackNotice()
     val position: Long
     val duration: Long
     val queue: List<Song>

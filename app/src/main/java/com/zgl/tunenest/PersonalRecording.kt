@@ -35,11 +35,11 @@ internal class PersonalRecording(val hit: Hit, private val selected: BiliAccess.
         val info = request().url("https://api.bilibili.com/x/player/playurl?bvid=${hit.id}&cid=${selected.cid}&fnval=16")
             .header("Cookie", cookie).build()
         val source = client.newCall(info).readForImport { response ->
-            check(response.code == 200) { "B 站暂未提供此投稿的音频，请选择原文件" }
+            check(response.code == 200) { "B 站暂未提供此投稿的音频。" }
             val body = checkNotNull(response.body).source()
             check(!body.request(2L * 1024 * 1024 + 1))
             val json = JSONObject(body.readUtf8())
-            check(json.opt("code") == 0 && json.biliRestriction() == null) { "无法读取此投稿，请在 B 站检查账号或选择原文件" }
+            check(json.opt("code") == 0 && json.biliRestriction() == null) { "B 站暂未提供可用的音频。" }
             checkNotNull(json.optJSONObject("data")) { "投稿资料不完整" }
         }
         val url = ownTrack(source)
@@ -78,7 +78,7 @@ internal class PersonalRecording(val hit: Hit, private val selected: BiliAccess.
         fun clear(item: JSONObject) = item.biliRestriction() == null &&
             (!item.has("rights") || item.optJSONObject("rights")?.let { it.biliRestriction() == null } == true)
         val dash = info.optJSONObject("dash")
-        val restricted = "投稿音频受限或仅提供试看，请在 B 站查看"
+        val restricted = "该音频受限或仅提供试看，无法播放或下载。"
         check(clear(info) && !Regex("试看|preview", RegexOption.IGNORE_CASE).containsMatchIn(info.optString("accept_description"))) { restricted }
         check(dash == null || clear(dash)) { restricted }
         check(dash != null) { "没有可用的完整音轨，请选择原文件" }

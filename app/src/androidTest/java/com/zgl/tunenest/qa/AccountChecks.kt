@@ -54,24 +54,32 @@ class AccountChecks(private val probe: Instrumentation, private val app: NestApp
         enter("周杰伦 以父之名")
         click("B 站")
         text("在 B 站打开")
-        val result=await { !it.isEditable && it.text?.contains("匹配资料 · ")==true }
-        check(generateSequence(result) { it.parent }.first { it.isClickable }.performAction(Node.ACTION_CLICK))
-        text("匹配歌曲资料")
+        fun openMatch() {
+            val result=await { !it.isEditable && it.text?.contains("匹配资料 · ")==true }
+            check(generateSequence(result) { it.parent }.first { it.isClickable }.performAction(Node.ACTION_CLICK))
+            text("匹配歌曲资料")
+        }
+        fun dismissNotice() {
+            text("无法确认投稿权限")
+            check(find(probe.uiAutomation.rootInActiveWindow) {
+                it.text?.toString() in setOf("选已有文件", "取消", "在 B 站打开", "试听", "下载到音乐库")
+            } == null)
+            click("知道了")
+            text("在 B 站打开")
+        }
+        openMatch()
         click("我的投稿 · 直接试听或下载")
-        text("无法确认投稿权限")
-        click("取消")
+        dismissNotice()
+        openMatch()
         out.putBoolean("directOwnEntryWithoutCatalogueSelection", true)
         text("选择一首歌，为手机里的音频整理资料。")
         click("以父之名")
         text("用已有音频入库")
         text("选文件试听")
         click("从我的 B 站投稿读取")
-        text("无法确认投稿权限")
-        click("选已有文件")
-        text("选文件直接入库")
-        out.putBoolean("guestUnknownCanStillPick",true)
-        click("取消")
-        text("匹配歌曲资料")
+        dismissNotice()
+        out.putBoolean("guestNoticeClosesBothEntryPoints",true)
+        openMatch()
         click("QQ 音乐")
         text("选择一首歌，为手机里的音频整理资料。")
         // Match the title, not the editable search term containing both artist and title.

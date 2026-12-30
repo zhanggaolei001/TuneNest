@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
 
 private const val NETEASE = "https://music.163.com/"
 private const val PAGE = 30
-internal const val NO_FULL_TRACK = "网易云暂无可完整播放的版本，请检查登录状态或查看其他来源"
-internal const val TRIAL_ONLY = "网易云仅提供试听，无法使用完整版本"
+internal const val NO_FULL_TRACK = "网易云暂未提供这首歌的完整版本。"
+internal const val TRIAL_ONLY = "网易云仅提供试听，无法播放完整版。"
 internal data class ArtistPage(val rows: List<Song>, val nextOffset: Int?)
 private const val MAX_METADATA_BYTES = 8L * 1024 * 1024
 /** Blocking gateway. The caller dispatches operations to IO. No media or account URL is persisted. */
@@ -300,7 +300,7 @@ class Sources(context: Context) {
 
 /** A successful search, a fee flag, or a playable preview is not authorization to save. */
 internal fun neteaseStream(reply: JSONObject, id: String, download: Boolean, durationMs: Long = 0): Stream {
-    val denied = if (download) "网易云未授权保存完整文件，请在网易云音乐查看"
+    val denied = if (download) "网易云未授权保存完整文件。"
         else NO_FULL_TRACK
     val entry = if (download) reply.optJSONObject("data")
         else reply.optJSONArray("data").objects().firstOrNull { it.validId() == id }
