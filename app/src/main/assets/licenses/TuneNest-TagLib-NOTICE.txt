@@ -1,0 +1,5 @@
+TuneNest: TagLib JNI
+
+TagBridge.java and the JNI adapter tagbridge.cpp originate from MusicFormatConverter 1.1 (2026), as adapted in AlgerMusicPlayer, under GPL-3.0-or-later. TagLib 2.3.2 uses the LGPL-2.1-or-later license option. See the included license files. These builds do not include the converter or FFmpeg.
+
+Local source and build recipe: AlgerMusicPlayer/android/audio-core/src/main/cpp/{tagbridge.cpp,taglib-2.3.2,CMakeLists.txt}; run :audio-core:assembleRelease in AlgerMusicPlayer/android using NDK 26.1.10909125 and CMake 3.22.1. Only libtagbridge.so (arm64-v8a, x86_64) and TagBridge.java are reused.

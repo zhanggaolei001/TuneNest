@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+def keys = new Properties()
+def signing = rootProject.file('signing.properties')
+if (signing.exists()) signing.withInputStream { keys.load(it) }
+android {
+ namespace 'com.zgl.tunenest'
+ compileSdk 36
+ testBuildType 'release'
+ defaultConfig {
+    applicationId 'com.zgl.tunenest'
+    minSdk 26
+    ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    targetSdk 36
+    testInstrumentationRunner 'com.zgl.tunenest.qa.Probe'
+    versionCode 10008
+    versionName '1.0.0-test.8'
+ }
+ signingConfigs {
+    if (signing.exists()) {
+        personal {
+            storeFile rootProject.file(keys.storeFile)
+            storePassword keys.storePassword
+            keyAlias keys.keyAlias
+            keyPassword keys.keyPassword
+        }
+    }
+ }
+ buildTypes { release { if(signing.exists()) signingConfig signingConfigs.personal } }
+ buildFeatures { compose true; buildConfig true }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ kotlinOptions { jvmTarget='17' }
+}
+dependencies {
+ implementation 'androidx.activity:activity-compose:1.11.0'
+ implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4'
+ implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.4'
+ implementation 'androidx.compose.material3:material3:1.3.2'
+ implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+ implementation 'io.coil-kt:coil-compose:2.7.0'
+ implementation 'androidx.media3:media3-exoplayer:1.8.0'
+ implementation 'androidx.media3:media3-session:1.8.0'
+ implementation 'androidx.media3:media3-datasource-okhttp:1.8.0'
+ implementation 'androidx.work:work-runtime-ktx:2.10.5'
+ implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+ implementation 'com.google.code.gson:gson:2.11.0'
+}
