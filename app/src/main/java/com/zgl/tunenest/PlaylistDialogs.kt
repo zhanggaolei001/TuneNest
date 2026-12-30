@@ -32,7 +32,7 @@ import kotlinx.coroutines.CancellationException
     }, confirmButton = {
         if (linked == null) TextButton(onClick = { vm.cloud.save(name, detail, rows); close() },
             enabled = !exists && name.length in 1..120) { Text("保存") }
-    }, dismissButton = { TextButton(onClick = close) { Text(if (linked == null) "取消" else "知道了") } })
+    }, dismissButton = { TextButton(onClick = close) { Text(if (linked == null) "取消" else "知道了2") } })
 }
 
 @Composable internal fun UploadDialog(vm: NestModel, title: String, rows: List<Song>, close: () -> Unit) {

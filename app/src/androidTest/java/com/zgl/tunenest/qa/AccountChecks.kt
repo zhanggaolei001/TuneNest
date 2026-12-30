@@ -64,7 +64,7 @@ class AccountChecks(private val probe: Instrumentation, private val app: NestApp
             check(find(probe.uiAutomation.rootInActiveWindow) {
                 it.text?.toString() in setOf("选已有文件", "取消", "在 B 站打开", "试听", "下载到音乐库")
             } == null)
-            click("知道了")
+            click("知道了1")
             text("在 B 站打开")
         }
         openMatch()

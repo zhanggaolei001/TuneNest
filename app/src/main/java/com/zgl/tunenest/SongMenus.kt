@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.*
 }
 @Composable internal fun AudioNotice(title: String, reason: String, close: () -> Unit) {
     AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Text(reason) },
-        confirmButton = { TextButton(onClick = close) { Text("知道了") } })
+        confirmButton = { TextButton(onClick = close) { Text("知道了3") } })
 }
 
 @Composable internal fun NestOverlays(ui:NestUi) {
