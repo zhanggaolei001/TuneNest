@@ -9,7 +9,7 @@
 ## 工程入口
 
 - 原生 Kotlin、Compose Material 3；`app/src/main/java/com/zgl/tunenest` 下，`NestViewModel` 连接页面和数据，`Library`、`MusicDocuments` 负责索引和目录，`Playback` 负责媒体会话，`Sources` 和 `Transfers` 处理音源与保存。
-- JDK 21，Android SDK 36，用 `local.properties` 指向 SDK。Windows 根目录执行 `./gradlew.bat :app:assembleDebug`；个人签名需本机 `signing.properties` 提供 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`，再执行 `./gradlew.bat :app:assembleRelease :app:assembleReleaseAndroidTest`。没有签名配置时 release 主包未签名，不能直接安装。
+- JDK 21，Android SDK 36，用 `local.properties` 指向 SDK。Windows 可直接运行 [`scripts/build.ps1`](scripts/build.ps1)：默认编译 Debug，`-Variant Release` 编译 Release，`-RunTests` 追加 JVM 单元测试，`-AssembleAndroidTest` 生成 instrumentation APK；也可以手工执行 `./gradlew.bat :app:assembleDebug`。个人签名需本机 `signing.properties` 提供 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`，再执行 Release 构建。没有签名配置时 release 主包未签名，不能直接安装。
 - 开工调研：[核心与播放](docs/RESEARCH-CORE.md)、[音源](docs/RESEARCH-SOURCE.md)、[本地库](docs/RESEARCH-LIBRARY.md)、[交互](docs/RESEARCH-UX.md)。这些是决策时点记录，运行结果以测试报告为准。
 
 ## 从这里开始
@@ -17,6 +17,7 @@
 | 想了解什么 | 对应文档 | 负责人 |
 | --- | --- | --- |
 | 谁做决定、如何分工、交接哪些材料 | [团队与协作约定](AGENTS.md) | 产品负责人 |
+| 如何接手、编译、测试和恢复仓库 | [交接说明](HANDOFF.md) | Android 技术负责人 |
 | 为什么做、首版做什么、哪些不做 | [产品需求 PRD](docs/PRD.md) | 产品负责人 |
 | 当前做哪几件事、由谁验收、为何这么定 | [计划与产品决策](docs/PLAN.md) | 产品负责人 |
 | 用户怎么点、失败怎么恢复、平板如何布局 | [交互设计与草图](docs/UX.md) | 体验负责人 |
